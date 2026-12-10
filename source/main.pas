@@ -15462,9 +15462,12 @@ begin
       Editor.CaretX := Editor.CaretX + 3;
     end;
   end else begin
-    Sel := Explode(CRLF, Editor.SelText);
+    Sel := Explode(CRLF, fixNewlines(Editor.SelText));
     IsComment := False;
     for i:=0 to Sel.Count-1 do begin
+      // A trailing line break does not select text on the next line.
+      if (i = Sel.Count-1) and (Sel[i] = '') then
+        Break;
       rx.Exec(Sel[i]);
       if i = 0 then
         IsComment := rx.MatchLen[2] > 0;
